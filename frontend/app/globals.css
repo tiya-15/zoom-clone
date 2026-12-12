@@ -457,10 +457,41 @@ aside div {
     padding: 7px;
   }
 }
-.login {
-  color: #0759ef;
-  white-space: nowrap;
-  font-weight: 600;
+.profile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+.profile-menu {
+  position: absolute;
+  top: 57px;
+  right: 14px;
+  width: min(270px, 94vw);
+  padding: 10px;
+  border: 1px solid #e0e4ed;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 30px #18284424;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-bottom: 1px solid #e8ebf1;
+}
+.identity .avatar {
+  display: grid;
+  place-items: center;
+}
+.identity button {
+  margin-left: auto;
+}
+.switch {
+  margin-top: 6px;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
 }
 form [role="alert"] {
   color: #b5182a;

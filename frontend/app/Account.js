@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { ArrowRightLeft, X } from "lucide-react";
 import { api } from "./api";
 
 export default function Account({ user, close }) {
+  const [switching, setSwitching] = useState(false);
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,6 +27,36 @@ export default function Account({ user, close }) {
       setError(err.message);
       setBusy(false);
     }
+  }
+
+  if (user.demo && !switching) {
+    return (
+      <div className="profile-backdrop" onClick={close}>
+        <section
+          className="profile-menu"
+          role="dialog"
+          aria-label="Profile"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") close();
+          }}
+        >
+          <div className="identity">
+            <span className="avatar">{user.name[0]}</span>
+            <div>
+              <strong>{user.name}</strong>
+              <p>Available</p>
+            </div>
+            <button aria-label="Close" onClick={close} autoFocus>
+              <X size={17} />
+            </button>
+          </div>
+          <button className="switch" onClick={() => setSwitching(true)}>
+            <ArrowRightLeft size={17} /> Switch account
+          </button>
+        </section>
+      </div>
+    );
   }
 
   const title = signup ? "Sign up" : "Log in";

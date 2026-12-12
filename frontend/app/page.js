@@ -124,14 +124,11 @@ export default function Home() {
         <button aria-label="Settings" onClick={() => open("Settings")}>
           <Settings />
         </button>
-        {user.demo && (
-          <button className="login" onClick={() => open("Profile")}>
-            Log in
-          </button>
-        )}
         <button
           className="avatar"
           title={user.name}
+          aria-label={"Profile, " + user.name}
+          aria-expanded={dialog === "Profile"}
           onClick={() => open("Profile")}
         >
           {user.name[0].toUpperCase()}
