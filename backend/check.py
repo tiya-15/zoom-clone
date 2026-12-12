@@ -11,14 +11,44 @@ from urllib.error import HTTPError
 from websockets.asyncio.client import connect
 
 
-def api(path, body=None):
+def api(path, body=None, token=""):
     request = Request("http://127.0.0.1:8765/" + path,
                       None if body is None else json.dumps(body).encode(),
                       {"Content-Type": "application/json"})
+    if token:
+        request.add_header("Authorization", "Bearer " + token)
     return json.load(urlopen(request, timeout=3))
 
 
+def expect_error(status, path, body=None, token=""):
+    try:
+        api(path, body, token)
+    except HTTPError as error:
+        assert error.code == status, error
+        return
+    raise AssertionError(path)
+
+
+def check_accounts():
+    assert api("auth/me")["name"] == "Tiya"
+    fields = dict(email="test@example.com", password="test-only-pass")
+    account = dict(name="Tester", **fields)
+    token = api("auth/signup", account)["token"]
+    expect_error(409, "auth/signup", account)
+    assert api("auth/me", token=token)["name"] == "Tester"
+    assert api("meetings", token=token) == []
+    api("instant", {}, token)
+    assert len(api("meetings", token=token)) == 1
+    api("auth/logout", {}, token)
+    expect_error(401, "auth/me", token=token)
+    expect_error(401, "auth/login", dict(fields, password="incorrect"))
+    new_token = api("auth/login", fields)["token"]
+    assert len(api("meetings", token=new_token)) == 1
+    print("Signup, login, account separation and logout passed")
+
+
 async def test():
+    check_accounts()
     assert len(api("meetings")) == 3
     scheduled = api("meetings", dict(title="Demo", scheduled_at="2099-01-01T12:00:00Z", duration_minutes=25))
     assert api("meetings/" + scheduled["code"]) == scheduled
@@ -33,6 +63,13 @@ async def test():
         await b.send(json.dumps({"type":"end"}))
         await b.send(json.dumps({"type":"signal","to":host,"data":"hello"}))
         assert json.loads(await a.recv())["data"] == "hello"
+        await a.send('{"type":"mute"}')
+        assert json.loads(await b.recv())["type"] == "mute"
+        async with connect(url+"Third") as c:
+            guest = json.loads(await c.recv())["id"]
+            await a.send(json.dumps({"type":"remove","to":guest}))
+            await c.wait_closed()
+            assert c.close_code == 4001
         await a.send('{"type":"end"}')
         await b.wait_closed()
         assert b.close_code == 4002

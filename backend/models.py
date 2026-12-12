@@ -194,3 +194,20 @@ class Participant(Base):
             name="valid_participant_role"
         ),
     )
+
+
+# Separate tables keep existing demo users and meetings intact.
+class Password(Base):
+    __tablename__ = "passwords"
+
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    salt = Column(String(32), nullable=False)
+    digest = Column(String(128), nullable=False)
+
+
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+
+    key = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
