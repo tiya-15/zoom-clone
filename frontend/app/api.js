@@ -1,4 +1,8 @@
-export const base = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+// On Render the page, API and WebSocket share one origin.
+export const base =
+  process.env.NEXT_PUBLIC_SINGLE_SERVICE === "1" && typeof window !== "undefined"
+    ? window.location.origin
+    : process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 export const invite = (code) => location.origin + "/?join=" + code;
 export const format = (code) => code.replace(/^(...)(....)(....)$/, "$1 $2 $3");
 
