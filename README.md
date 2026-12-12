@@ -2,6 +2,10 @@
 
 A Next.js App Router client and a single FastAPI service for small browser meetings. Tiya is the demo user. Guests can edit their display names. Use sample data only because the demo directory is shared.
 
+## Tech stack
+
+Next.js App Router, React, JavaScript, plain CSS and Lucide icons on the client. FastAPI, SQLAlchemy, Pydantic and SQLite on the server. WebSockets exchange WebRTC signaling messages.
+
 ## Run locally in Git Bash
 
 Use Python 3.14 and Node 24. From the project root, open two terminals. In an existing checkout with an installed venv you can skip creation and installation.
@@ -56,7 +60,7 @@ STUN alone cannot connect every network. For relay testing provide NEXT_PUBLIC_T
 
 ## Bonus features and interview walkthrough
 
-Use **Log in** in the header, then **New here? Sign up**. Give a display name, email and password of 8?128 characters. Sign-up logs you in. Click the avatar to log out and return to Tiya. The token lives in sessionStorage for this tab and expires on the server after 12 hours. Use a private window to test a separate account. Demo meetings stay shared. Each registered account sees only meetings it created. Knowing a meeting ID still permits joining without an account.
+The dashboard opens as Tiya without a login prompt. For optional authentication select **T ? Switch account ? New here? Sign up**. Give a display name, email and password of 8?128 characters. Sign-up logs you in. Click the avatar to log out and return to Tiya. The token lives in sessionStorage for this tab and expires on the server after 12 hours. Use a private window to test a separate account. Demo meetings stay shared. Each registered account sees only meetings it created. Knowing a meeting ID still permits joining without an account.
 
 ### Code ko kaise explain karein
 
