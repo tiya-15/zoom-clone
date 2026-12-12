@@ -64,6 +64,7 @@ async def test():
         await b.send(json.dumps({"type":"signal","to":host,"data":"hello"}))
         assert json.loads(await a.recv())["data"] == "hello"
         await a.send('{"type":"mute"}')
+        assert json.loads(await a.recv())["type"] == "mute"
         assert json.loads(await b.recv())["type"] == "mute"
         async with connect(url+"Third") as c:
             guest = json.loads(await c.recv())["id"]
@@ -71,6 +72,15 @@ async def test():
             await c.wait_closed()
             assert c.close_code == 4001
         await a.send('{"type":"end"}')
+        # Ignore the roster changes from removing the third client.
+        for client in (a, b):
+            while True:
+                message = json.loads(await asyncio.wait_for(client.recv(), 2))
+                if message["type"] == "ended":
+                    break
+                assert message["type"] in ("join", "leave")
+        await a.wait_closed()
+        assert a.close_code == 4002
         await b.wait_closed()
         assert b.close_code == 4002
     try:
@@ -97,7 +107,7 @@ uvicorn.run('main:app', port=8765, log_level='error')"""
                 break
             except OSError:
                 time.sleep(.2)
-        asyncio.run(asyncio.wait_for(test(), 10))
+        asyncio.run(asyncio.wait_for(test(), 30))
     finally:
         server.terminate()
         server.wait()

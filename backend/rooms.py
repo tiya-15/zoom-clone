@@ -45,6 +45,7 @@ async def room_socket(ws: WebSocket, code: str, name: str):
                          for p in db.query(Participant).filter(Participant.id.in_(list(room)))]
             await ws.send_json(dict(type="welcome", id=uid, peers=peers, host=next(iter(room))))
             await broadcast(room, dict(type="join", id=uid, name=name, muted=True))
+        closing = []
         while True:
             msg = await ws.receive_json()
             async with lock:
@@ -70,10 +71,14 @@ async def room_socket(ws: WebSocket, code: str, name: str):
                             m = db.get(Meeting, meeting.id)
                             m.status, m.ended_at = "ended", utc_now()
                             db.commit()
-                        for socket in list(room.values()):
-                            with suppress(RuntimeError, OSError, WebSocketDisconnect):
-                                await socket.close(4002)
+                        # Notify everyone before waiting for any close handshake.
+                        closing = list(room.values())
+                        await broadcast(room, {"type": "ended"})
+                        room.clear()
                         break
+        if closing:
+            await asyncio.gather(*(client.close(4002) for client in closing),
+                                 return_exceptions=True)
     except (WebSocketDisconnect, RuntimeError, OSError, ValueError):
         pass
     finally:
