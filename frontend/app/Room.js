@@ -37,6 +37,7 @@ export default function Room({ room, leave }) {
   const [message, tell] = useState("Connecting…");
   const [video, setVideo] = useState(false);
   const [pending, setPending] = useState(false);
+  const endDialog = useRef(null);
   const session = useRef(null);
   const exit = useRef(leave);
   const muted = people.find((p) => p.id === me)?.muted ?? true;
@@ -116,8 +117,15 @@ export default function Room({ room, leave }) {
     // Process descriptions before the network candidates that follow them.
     let queue = Promise.resolve();
     socket.onmessage = (e) => {
+      const message = JSON.parse(e.data);
+      // End immediately, even if a WebRTC negotiation is still pending.
+      if (message.type === "ended" && alive) {
+        alive = false;
+        exit.current("Meeting ended");
+        return;
+      }
       queue = queue
-        .then(() => alive && receive(JSON.parse(e.data)))
+        .then(() => alive && receive(message))
         .catch(() => tell("Could not connect to a participant"));
     };
     socket.onclose = (e) => {
@@ -238,15 +246,36 @@ export default function Room({ room, leave }) {
           Leave
         </button>
         {admin && (
-          <button
-            className="red"
-            onClick={() => {
-              if (confirm("End meeting for everyone?"))
-                session.current.send({ type: "end" });
-            }}
-          >
-            End for all
-          </button>
+          <>
+            <button
+              className="red"
+              onClick={() => endDialog.current.showModal()}
+            >
+              End for all
+            </button>
+            <dialog
+              ref={endDialog}
+              aria-labelledby="end-title"
+              className="end-dialog"
+            >
+              <h2 id="end-title">End meeting for everyone?</h2>
+              <p>Everyone will leave and this invite link will expire.</p>
+              <div>
+                <button onClick={() => endDialog.current.close()}>
+                  Cancel
+                </button>
+                <button
+                  className="red"
+                  onClick={() => {
+                    endDialog.current.close();
+                    session.current.send({ type: "end" });
+                  }}
+                >
+                  End meeting
+                </button>
+              </div>
+            </dialog>
+          </>
         )}
       </footer>
     </div>
