@@ -2,6 +2,8 @@ import os
 import secrets
 from contextlib import asynccontextmanager
 from datetime import timezone
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,7 +33,7 @@ app.add_middleware(CORSMiddleware, allow_origins=[
 ], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
-@app.get("/")
+@app.get("/health")
 def home():
     return {"message": "Zoom Clone Backend is running", "status": "success"}
 
@@ -85,3 +87,11 @@ def schedule(data: Schedule, user=Depends(current_user), db=Depends(get_db)):
 @app.post("/instant", status_code=201)
 def instant(user=Depends(current_user), db=Depends(get_db)):
     return create(db, user)
+
+
+# Register the UI last so API and WebSocket routes take precedence.
+if os.getenv("SERVE_UI") != "1":
+    app.get("/")(home)
+else:
+    ui = Path(__file__).resolve().parents[1] / "frontend" / "out"
+    app.mount("/", StaticFiles(directory=ui, html=True), name="dashboard")

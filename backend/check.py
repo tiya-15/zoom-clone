@@ -93,7 +93,7 @@ uvicorn.run('main:app', port=8765, log_level='error')"""
             if server.poll() is not None:
                 raise RuntimeError("Test server failed")
             try:
-                api("")
+                api("health")
                 break
             except OSError:
                 time.sleep(.2)
