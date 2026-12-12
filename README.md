@@ -1,6 +1,7 @@
 # Video Conferencing Platform (Zoom Clone)
 
-**[Open the live demo](https://tiya-zoom-clone.onrender.com/)**
+##  **LIVE DEMO**
+https://tiya-zoom-clone.onrender.com 
 
 Start a video meeting, invite others, or schedule a call. The dashboard opens as **Tiya** so you can try the app without signing up.
 
